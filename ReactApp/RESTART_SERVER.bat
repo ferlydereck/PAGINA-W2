@@ -1,0 +1,13 @@
+@echo off
+echo Reiniciando Servidor de Desarrollo...
+cd /d "c:\Users\ferna\CascadeProjects\gestion_documental\programa 1\ReactApp"
+echo.
+echo Deteniendo procesos anteriores...
+taskkill /f /im node.exe 2>nul
+echo.
+echo Instalando dependencias...
+npm install
+echo.
+echo Iniciando servidor de desarrollo...
+npm run dev
+pause

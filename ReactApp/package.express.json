@@ -1,0 +1,29 @@
+{
+  "name": "servidor-expres-estable",
+  "version": "1.0.0",
+  "description": "Servidor Express más estable que Vite para gestión documental",
+  "main": "server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "server": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "cors": "^2.8.5",
+    "helmet": "^7.0.0",
+    "morgan": "^1.10.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"
+  },
+  "keywords": [
+    "express",
+    "servidor",
+    "estable",
+    "gestion-documental"
+  ],
+  "author": "Sistema Gestion Documental",
+  "license": "MIT"
+}

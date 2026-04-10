@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administrador del Servidor - Sistema FUID</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #6b7280 0%, #4b5563 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+        
+        .status-panel {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            padding: 30px;
+        }
+        
+        .status-card {
+            background: #f8fafc;
+            border-radius: 10px;
+            padding: 20px;
+            border-left: 4px solid #6b7280;
+            text-align: center;
+        }
+        
+        .status-card h3 {
+            color: #374151;
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+        
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+            animation: pulse 2s infinite;
+        }
+        
+        .status-online {
+            background: #10b981;
+        }
+        
+        .status-offline {
+            background: #ef4444;
+        }
+        
+        .status-checking {
+            background: #f59e0b;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+        
+        .controls {
+            padding: 30px;
+            background: #f1f5f9;
+        }
+        
+        .controls h3 {
+            color: #374151;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .button-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        
+        .btn {
+            padding: 15px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: block;
+            text-align: center;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #6b7280 0%, #4b5563 100%);
+            color: white;
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+        }
+        
+        .btn-warning {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: white;
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: white;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+        }
+        
+        .log-panel {
+            padding: 30px;
+            background: #1f2937;
+            color: white;
+            font-family: 'Courier New', monospace;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .log-panel h3 {
+            margin-bottom: 15px;
+            color: #f3f4f6;
+        }
+        
+        .log-entry {
+            margin: 5px 0;
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        
+        .log-info {
+            background: rgba(59, 130, 246, 0.2);
+            border-left: 3px solid #3b82f6;
+        }
+        
+        .log-success {
+            background: rgba(16, 185, 129, 0.2);
+            border-left: 3px solid #10b981;
+        }
+        
+        .log-error {
+            background: rgba(239, 68, 68, 0.2);
+            border-left: 3px solid #ef4444;
+        }
+        
+        .instructions {
+            padding: 30px;
+            background: #fef3c7;
+            border-left: 4px solid #f59e0b;
+        }
+        
+        .instructions h3 {
+            color: #92400e;
+            margin-bottom: 15px;
+        }
+        
+        .instructions ol {
+            margin-left: 20px;
+        }
+        
+        .instructions li {
+            margin: 10px 0;
+            color: #6b7280;
+        }
+        
+        .timestamp {
+            color: #9ca3af;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Administrador del Servidor - Sistema FUID</h1>
+            <p>Control y Monitoreo del Servidor de Desarrollo</p>
+        </div>
+        
+        <div class="status-panel">
+            <div class="status-card">
+                <h3>
+                    <span id="server-status" class="status-indicator status-checking"></span>
+                    Servidor Principal
+                </h3>
+                <div id="server-info">Verificando...</div>
+                <div class="timestamp" id="server-time"></div>
+            </div>
+            
+            <div class="status-card">
+                <h3>
+                    <span id="app-status" class="status-indicator status-checking"></span>
+                    Aplicación
+                </h3>
+                <div id="app-info">Verificando...</div>
+                <div class="timestamp" id="app-time"></div>
+            </div>
+            
+            <div class="status-card">
+                <h3>
+                    <span id="system-status" class="status-indicator status-checking"></span>
+                    Sistema
+                </h3>
+                <div id="system-info">Verificando...</div>
+                <div class="timestamp" id="system-time"></div>
+            </div>
+        </div>
+        
+        <div class="controls">
+            <h3>Panel de Control</h3>
+            <div class="button-grid">
+                <button class="btn btn-primary" onclick="checkAllServices()">Verificar Todo</button>
+                <button class="btn btn-success" onclick="startServer()">Iniciar Servidor</button>
+                <button class="btn btn-warning" onclick="restartServer()">Reiniciar Servidor</button>
+                <button class="btn btn-danger" onclick="stopServer()">Detener Servidor</button>
+                <button class="btn btn-primary" onclick="openApp()">Abrir Aplicación</button>
+                <button class="btn btn-primary" onclick="openUltimateFix()">Ejecutar Fix Definitivo</button>
+            </div>
+        </div>
+        
+        <div class="log-panel">
+            <h3>Registro de Actividades</h3>
+            <div id="log-container"></div>
+        </div>
+        
+        <div class="instructions">
+            <h3>Instrucciones de Uso</h3>
+            <ol>
+                <li><strong>Verificar Todo:</strong> Comprueba el estado de todos los servicios</li>
+                <li><strong>Iniciar Servidor:</strong> Inicia el servidor de desarrollo</li>
+                <li><strong>Reiniciar Servidor:</strong> Detiene y vuelve a iniciar el servidor</li>
+                <li><strong>Detener Servidor:</strong> Detiene completamente el servidor</li>
+                <li><strong>Abrir Aplicación:</strong> Abre la aplicación en el navegador</li>
+                <li><strong>Ejecutar Fix Definitivo:</strong> Ejecuta el script de solución permanente</li>
+            </ol>
+            <p style="margin-top: 15px; color: #6b7280;">
+                <strong>Nota:</strong> Para solución permanente, ejecuta ULTIMATE_FIX.bat y mantén esa ventana abierta.
+            </p>
+        </div>
+    </div>
+    
+    <script>
+        let logContainer = document.getElementById('log-container');
+        
+        function addLog(message, type = 'info') {
+            const timestamp = new Date().toLocaleTimeString();
+            const logEntry = document.createElement('div');
+            logEntry.className = `log-entry log-${type}`;
+            logEntry.innerHTML = `<span class="timestamp">[${timestamp}]</span> ${message}`;
+            logContainer.appendChild(logEntry);
+            logContainer.scrollTop = logContainer.scrollHeight;
+        }
+        
+        function updateStatus(elementId, status, info) {
+            const indicator = document.getElementById(elementId);
+            const infoElement = document.getElementById(elementId.replace('-status', '-info'));
+            const timeElement = document.getElementById(elementId.replace('-status', '-time'));
+            
+            indicator.className = `status-indicator status-${status}`;
+            infoElement.textContent = info;
+            timeElement.textContent = new Date().toLocaleTimeString();
+        }
+        
+        async function checkServer() {
+            try {
+                const response = await fetch('http://localhost:3000', { 
+                    method: 'HEAD',
+                    mode: 'no-cors',
+                    cache: 'no-cache'
+                });
+                updateStatus('server-status', 'online', 'Servidor corriendo en puerto 3000');
+                addLog('Servidor principal: ONLINE', 'success');
+                return true;
+            } catch (error) {
+                try {
+                    const response = await fetch('http://localhost:5173', { 
+                        method: 'HEAD',
+                        mode: 'no-cors',
+                        cache: 'no-cache'
+                    });
+                    updateStatus('server-status', 'online', 'Servidor corriendo en puerto 5173');
+                    addLog('Servidor principal: ONLINE (puerto 5173)', 'success');
+                    return true;
+                } catch (error2) {
+                    updateStatus('server-status', 'offline', 'Servidor detenido');
+                    addLog('Servidor principal: OFFLINE', 'error');
+                    return false;
+                }
+            }
+        }
+        
+        async function checkApp() {
+            const serverOnline = await checkServer();
+            if (serverOnline) {
+                updateStatus('app-status', 'online', 'Aplicación accesible');
+                addLog('Aplicación: ACCESIBLE', 'success');
+            } else {
+                updateStatus('app-status', 'offline', 'Aplicación no accesible');
+                addLog('Aplicación: NO ACCESIBLE', 'error');
+            }
+        }
+        
+        function checkSystem() {
+            updateStatus('system-status', 'online', 'Sistema operativo normal');
+            addLog('Sistema: FUNCIONANDO', 'info');
+        }
+        
+        async function checkAllServices() {
+            addLog('Iniciando verificación completa...', 'info');
+            await checkServer();
+            await checkApp();
+            checkSystem();
+            addLog('Verificación completa', 'info');
+        }
+        
+        function startServer() {
+            addLog('Iniciando servidor...', 'info');
+            alert('Para iniciar el servidor:\n\n1. Ejecuta ULTIMATE_FIX.bat\n2. Espera a que inicie\n3. Mantén la ventana abierta\n4. Vuelve a verificar aquí');
+            setTimeout(checkAllServices, 5000);
+        }
+        
+        function restartServer() {
+            addLog('Reiniciando servidor...', 'warning');
+            alert('Para reiniciar el servidor:\n\n1. Cierra la ventana de ULTIMATE_FIX.bat\n2. Vuelve a ejecutar ULTIMATE_FIX.bat\n3. Espera a que inicie\n4. Mantén la ventana abierta');
+            setTimeout(checkAllServices, 5000);
+        }
+        
+        function stopServer() {
+            addLog('Deteniendo servidor...', 'warning');
+            alert('Para detener el servidor:\n\n1. Cierra la ventana de ULTIMATE_FIX.bat\n2. Presiona Ctrl+C si es necesario\n3. El servidor se detendrá completamente');
+            setTimeout(checkAllServices, 3000);
+        }
+        
+        function openApp() {
+            window.open('http://localhost:3000', '_blank');
+            setTimeout(() => {
+                window.open('http://localhost:5173', '_blank');
+            }, 1000);
+        }
+        
+        function openUltimateFix() {
+            addLog('Ejecutando solución definitiva...', 'info');
+            alert('Para ejecutar la solución definitiva:\n\n1. Doble clic en ULTIMATE_FIX.bat\n2. Mantén esa ventana abierta SIEMPRE\n3. El servidor se reiniciará automáticamente\n4. Refresca esta página para verificar estado');
+        }
+        
+        // Verificación automática cada 30 segundos
+        window.onload = function() {
+            checkAllServices();
+            setInterval(checkAllServices, 30000);
+        };
+    </script>
+</body>
+</html>

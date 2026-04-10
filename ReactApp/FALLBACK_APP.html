@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Gestión Documental - FUID</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #3b82f6 0%, #1e40af 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+        
+        .buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            padding: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 180px;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #3b82f6 0%, #1e40af 100%);
+            color: white;
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+        }
+        
+        .btn-warning {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: white;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .status {
+            background: #f8fafc;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 30px;
+            border-left: 4px solid #3b82f6;
+        }
+        
+        .status h3 {
+            color: #1e40af;
+            margin-bottom: 10px;
+        }
+        
+        .instructions {
+            background: #fef3c7;
+            border-radius: 10px;
+            padding: 20px;
+            border-left: 4px solid #f59e0b;
+        }
+        
+        .instructions h3 {
+            color: #92400e;
+            margin-bottom: 10px;
+        }
+        
+        .instructions ol {
+            margin-left: 20px;
+        }
+        
+        .instructions li {
+            margin: 10px 0;
+            color: #6b7280;
+        }
+        
+        .server-status {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        
+        .server-online {
+            background: #d1fae5;
+            color: #065f46;
+        }
+        
+        .server-offline {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Sistema de Gestión Documental</h1>
+            <p>Alcaldía Municipal de Ovejas - Departamento de Sucre</p>
+            <p><span id="server-status" class="server-status server-offline">Servidor: Desconectado</span></p>
+        </div>
+        
+        <div class="buttons">
+            <button class="btn btn-primary" onclick="checkServer()">Verificar Servidor</button>
+            <button class="btn btn-secondary" onclick="openApp()">Abrir Aplicación</button>
+            <button class="btn btn-warning" onclick="startServer()">Iniciar Servidor</button>
+        </div>
+        
+        <div class="content">
+            <div class="status">
+                <h3>Estado del Sistema</h3>
+                <p id="status-message">Verificando estado del servidor...</p>
+            </div>
+            
+            <div class="instructions">
+                <h3>Instrucciones de Uso</h3>
+                <ol>
+                    <li><strong>Verificar Servidor:</strong> Comprueba si el servidor de desarrollo está corriendo</li>
+                    <li><strong>Abrir Aplicación:</strong> Abre la aplicación en el navegador si el servidor está activo</li>
+                    <li><strong>Iniciar Servidor:</strong> Ejecuta el script de inicio del servidor</li>
+                    <li><strong>Si el servidor se detiene:</strong> Usa PERMANENT_SERVER.bat para auto-reinicio</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        function checkServer() {
+            updateStatus('Verificando servidor...', 'server-offline');
+            
+            // Intentar conectar con el servidor
+            fetch('http://localhost:3000')
+                .then(response => {
+                    if (response.ok) {
+                        updateStatus('Servidor corriendo correctamente en http://localhost:3000', 'server-online');
+                    } else {
+                        updateStatus('Servidor respondiendo con errores', 'server-offline');
+                    }
+                })
+                .catch(() => {
+                    // Intentar con el puerto 5173
+                    fetch('http://localhost:5173')
+                        .then(response => {
+                            if (response.ok) {
+                                updateStatus('Servidor corriendo en http://localhost:5173', 'server-online');
+                            } else {
+                                updateStatus('Servidor respondiendo con errores', 'server-offline');
+                            }
+                        })
+                        .catch(() => {
+                            updateStatus('Servidor no encontrado. Debes iniciarlo primero.', 'server-offline');
+                        });
+                });
+        }
+        
+        function openApp() {
+            // Intentar abrir en puerto 3000
+            window.open('http://localhost:3000', '_blank');
+            
+            // Si falla, intentar con 5173
+            setTimeout(() => {
+                window.open('http://localhost:5173', '_blank');
+            }, 1000);
+        }
+        
+        function startServer() {
+            updateStatus('Iniciando servidor...', 'server-offline');
+            
+            // Mostrar instrucciones para iniciar el servidor
+            alert('Para iniciar el servidor:\n\n1. Ejecuta SIMPLE_START.bat\n2. O ejecuta PERMANENT_SERVER.bat para auto-reinicio\n3. Espera a que inicie y vuelve a verificar');
+            
+            // Verificar después de 5 segundos
+            setTimeout(checkServer, 5000);
+        }
+        
+        function updateStatus(message, statusClass) {
+            const statusElement = document.getElementById('status-message');
+            const serverStatus = document.getElementById('server-status');
+            
+            statusElement.textContent = message;
+            serverStatus.textContent = message.includes('corriendo') ? 'Servidor: Conectado' : 'Servidor: Desconectado';
+            serverStatus.className = 'server-status ' + statusClass;
+        }
+        
+        // Verificar servidor al cargar la página
+        window.onload = function() {
+            checkServer();
+            
+            // Verificar cada 30 segundos
+            setInterval(checkServer, 30000);
+        };
+    </script>
+</body>
+</html>
